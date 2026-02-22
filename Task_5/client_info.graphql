@@ -1,0 +1,38 @@
+"""
+GraphQL схема сервиса client-info.
+Заменяет три отдельных REST-ресурса единым гибким запросом:
+потребитель сам выбирает, какие поля ему нужны.
+"""
+
+type Query {
+  """
+  Получить данные клиента по ID.
+  Потребитель запрашивает только нужные поля:
+  только Client, только documents, только relatives
+  или любую их комбинацию — в одном запросе.
+  """
+  client(id: ID!): Client
+}
+
+type Client {
+  id: ID!
+  name: String
+  age: Int
+  documents: [Document!]
+  relatives: [Relative!]
+}
+
+type Document {
+  id: ID!
+  type: String
+  number: String
+  issueDate: String
+  expiryDate: String
+}
+
+type Relative {
+  id: ID!
+  relationType: String
+  name: String
+  age: Int
+}

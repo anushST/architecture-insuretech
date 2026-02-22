@@ -1,0 +1,25 @@
+# ServiceMonitor для Prometheus Operator.
+# Настраивает сбор метрики http_requests_total из /metrics приложения.
+#
+# Установка Prometheus через Helm (если ещё не установлен):
+#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+#   helm install prometheus prometheus-community/kube-prometheus-stack -n monitoring --create-namespace
+#   helm install prometheus-adapter prometheus-community/prometheus-adapter -n monitoring \
+#     --set prometheus.url=http://prometheus-kube-prometheus-prometheus.monitoring.svc \
+#     --set prometheus.port=9090
+
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: test-app
+  labels:
+    # Лейбл должен совпадать с selector в Prometheus CR (serviceMonitorSelector)
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: test-app
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

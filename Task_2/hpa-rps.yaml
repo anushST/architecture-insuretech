@@ -1,0 +1,23 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: test-app-hpa-rps
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: test-app
+  minReplicas: 1
+  maxReplicas: 10
+  metrics:
+    # Масштабирование по кастомной метрике http_requests_per_second (RPS на под).
+    # Метрика поставляется prometheus-adapter из Prometheus.
+    # Целевое значение: 10 запросов в секунду на под.
+    # Если суммарный RPS = 50, HPA создаст 5 реплик (50 / 10 = 5).
+    - type: Pods
+      pods:
+        metric:
+          name: http_requests_per_second
+        target:
+          type: AverageValue
+          averageValue: "10"
