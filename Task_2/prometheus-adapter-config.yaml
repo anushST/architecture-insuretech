@@ -1,0 +1,28 @@
+# Конфигурация prometheus-adapter — описывает, как превратить метрику Prometheus
+# в custom metric API, которую понимает HPA.
+#
+# Применяется как ConfigMap для prometheus-adapter (или через values при helm install).
+# Если используется helm-установка, передать через:
+#   --set-file rules=prometheus-adapter-config.yaml
+#
+# RPS на под = rate(http_requests_total[1m]) / число подов
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-adapter-config
+  namespace: monitoring
+data:
+  config.yaml: |
+    rules:
+      - seriesQuery: 'http_requests_total{namespace!="", pod!=""}'
+        resources:
+          overrides:
+            namespace:
+              resource: namespace
+            pod:
+              resource: pod
+        name:
+          matches: "http_requests_total"
+          as: "http_requests_per_second"
+        metricsQuery: 'rate(http_requests_total{<<.LabelMatchers>>}[1m])'
